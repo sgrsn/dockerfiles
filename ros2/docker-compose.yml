@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  ros2:
+    container_name: ros2-jazzy
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        USERNAME: ${ROS_USER:-rosuser}
+        USER_UID: ${ROS_UID:-1000}
+        USER_GID: ${ROS_GID:-1000}
+    network_mode: host
+    privileged: true
+    ipc: host
+    shm_size: 2gb
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - XAUTHORITY=/home/${ROS_USER:-rosuser}/.Xauthority
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+      - LANG=ja_JP.UTF-8
+      - TZ=${TZ:-Asia/Tokyo}
+    volumes:
+      - ../:/workspaces/host
+      - ${HOME}/.ssh:/home/${ROS_USER:-rosuser}/.ssh:rw
+      - ${HOME}/.gitconfig:/home/${ROS_USER:-rosuser}/.gitconfig:ro
+      - ${HOME}/.Xauthority:/home/${ROS_USER:-rosuser}/.Xauthority:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /dev:/dev
+    stdin_open: true
+    tty: true
